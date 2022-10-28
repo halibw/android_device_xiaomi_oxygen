@@ -88,7 +88,6 @@ class PowerHintSession : public BnPowerHintSession {
     void dumpToStream(std::ostream &stream);
 
     void updateWorkPeriod(const std::vector<WorkDuration> &actualDurations);
-    time_point<steady_clock> getEarlyBoostTime();
     time_point<steady_clock> getStaleTime();
 
   private:
