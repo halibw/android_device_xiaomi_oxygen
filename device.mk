@@ -317,6 +317,10 @@ PRODUCT_PACKAGES += \
     libvndfwk_detect_jni.qti \
     libvndfwk_detect_jni.qti.vendor
 
+# QTI fwk-detect
+PRODUCT_PACKAGES += \
+    libvndfwk_detect_jni.qti.vendor
+
 # Ramdisk
 PRODUCT_PACKAGES += \
     fstab.qcom \
