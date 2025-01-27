@@ -284,6 +284,10 @@ PRODUCT_PACKAGES += \
     libstagefrighthw
 
 # Partitions
+PRODUCT_PACKAGES += \
+    vendor_dsp_mountpoint \
+    vendor_firmware_mnt_mountpoint
+
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
 # Power
