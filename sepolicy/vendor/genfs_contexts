@@ -20,9 +20,6 @@ genfscon sysfs /devices/platform/soc/200f000.qcom,spmi/spmi-0/spmi0-02/200f000.q
 genfscon sysfs /devices/platform/soc/200f000.qcom,spmi/spmi-0/spmi0-02/200f000.qcom,spmi:qcom,pm8953@0:qcom,pm8953_rtc     	u:object_r:sysfs_rtc:s0
 genfscon sysfs /devices/platform/soc/78b6000.i2c/i2c-2/2-001d/power_supply/parallel						u:object_r:sysfs_battery_supply:s0
 
-# ProcFS
-genfscon proc /sys/vm/dirty_writeback_centisecs				u:object_r:proc_dirty:s0
-
 # Touchscreen
 genfscon proc /touchpanel						u:object_r:proc_touchpanel:s0
 genfscon sysfs /board_properties/virtualkeys.ft5x46			u:object_r:sysfs_virtualkeys:s0
