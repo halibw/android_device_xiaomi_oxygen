@@ -85,6 +85,7 @@ TARGET_TS_MAKEUP := true
 # Display
 TARGET_SCREEN_DENSITY := 420
 TARGET_USES_ION := true
+$(call soong_config_set_bool,libion,legacy_impl,true)
 TARGET_USES_GRALLOC1 := true
 $(call soong_config_set_bool,libui,legacy_gralloc,true)
 TARGET_USES_LEGACY_FBDEV := true
