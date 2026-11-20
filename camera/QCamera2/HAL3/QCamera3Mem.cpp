@@ -559,7 +559,7 @@ int QCamera3HeapMemory::allocate(size_t size)
 #else
     struct dma_buf_sync buf_sync;
     buf_sync.flags = DMA_BUF_SYNC_START | DMA_BUF_SYNC_RW;
-    uint32_t heap_id_mask = 0x1 << ION_SYSTEM_HEAP_ID;
+    uint32_t heap_id_mask = ION_SYSTEM_HEAP_ID;
 #endif // TARGET_ION_ABI_VERSION
     uint32_t i;
     int rc = NO_ERROR;
@@ -629,7 +629,7 @@ int QCamera3HeapMemory::allocateOne(size_t size)
 #ifndef TARGET_ION_ABI_VERSION
     unsigned int heap_id_mask = 0x1 << ION_IOMMU_HEAP_ID;
 #else
-    uint32_t heap_id_mask = 0x1 << ION_SYSTEM_HEAP_ID;
+    uint32_t heap_id_mask = ION_SYSTEM_HEAP_ID;
     struct dma_buf_sync buf_sync;
 #endif // TARGET_ION_ABI_VERSION
     int rc = NO_ERROR;

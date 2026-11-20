@@ -829,7 +829,7 @@ int QCameraHeapMemory::allocate(uint8_t count, size_t size, uint32_t isSecure)
 #else
     struct dma_buf_sync buf_sync;
     buf_sync.flags = DMA_BUF_SYNC_START | DMA_BUF_SYNC_RW;
-    uint32_t heap_id_mask = 0x1 << ION_SYSTEM_HEAP_ID;
+    uint32_t heap_id_mask = ION_SYSTEM_HEAP_ID;
 #endif // TARGET_ION_ABI_VERSION
     if (isSecure == SECURE) {
         rc = alloc(count, size, heap_id_mask, SECURE);
@@ -901,7 +901,7 @@ int QCameraHeapMemory::allocateMore(uint8_t count, size_t size)
 #else
     struct dma_buf_sync buf_sync;
     buf_sync.flags = DMA_BUF_SYNC_START | DMA_BUF_SYNC_RW;
-    uint32_t heap_id_mask = 0x1 << ION_SYSTEM_HEAP_ID;
+    uint32_t heap_id_mask = ION_SYSTEM_HEAP_ID;
 #endif // TARGET_ION_ABI_VERSION
     int rc = alloc(count, size, heap_id_mask, NON_SECURE);
     if (rc < 0) {
@@ -1159,7 +1159,7 @@ int QCameraStreamMemory::allocate(uint8_t count, size_t size, uint32_t isSecure)
 #ifndef TARGET_ION_ABI_VERSION
     uint32_t heap_id_mask = 0x1 << ION_IOMMU_HEAP_ID;
 #else
-    uint32_t heap_id_mask = 0x1 << ION_SYSTEM_HEAP_ID;
+    uint32_t heap_id_mask = ION_SYSTEM_HEAP_ID;
 #endif // TARGET_ION_ABI_VERSION
     int rc = alloc(count, size, heap_id_mask, isSecure);
     if (rc < 0) {
@@ -1198,7 +1198,7 @@ int QCameraStreamMemory::allocateMore(uint8_t count, size_t size)
 #ifndef TARGET_ION_ABI_VERSION
     uint32_t heap_id_mask = 0x1 << ION_IOMMU_HEAP_ID;
 #else
-    uint32_t heap_id_mask = 0x1 << ION_SYSTEM_HEAP_ID;
+    uint32_t heap_id_mask = ION_SYSTEM_HEAP_ID;
 #endif // TARGET_ION_ABI_VERSION
     int rc = alloc(count, size, heap_id_mask, NON_SECURE);
     if (rc < 0) {

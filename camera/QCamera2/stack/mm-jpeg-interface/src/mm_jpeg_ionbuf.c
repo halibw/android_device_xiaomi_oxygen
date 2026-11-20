@@ -64,7 +64,7 @@ void *buffer_allocate(buffer_t *p_buffer, int cached)
   struct ion_handle_data lhandle_data;
    p_buffer->alloc.heap_id_mask = 0x1 << ION_IOMMU_HEAP_ID;
 #else
-   p_buffer->alloc.heap_id_mask = 0x1 << ION_SYSTEM_HEAP_ID;
+   p_buffer->alloc.heap_id_mask = ION_SYSTEM_HEAP_ID;
 #endif //TARGET_ION_ABI_VERSION
 
 #ifndef TARGET_ION_ABI_VERSION
