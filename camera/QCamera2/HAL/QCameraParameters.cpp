@@ -1052,7 +1052,7 @@ QCameraParameters::QCameraParameters()
  *
  * RETURN     : None
  *==========================================================================*/
-QCameraParameters::QCameraParameters(const String8 &params)
+QCameraParameters::QCameraParameters(const std::string &params)
     : CameraParameters(params),
     m_reprocScaleParam(),
     m_pCapability(NULL),
@@ -1179,9 +1179,9 @@ QCameraParameters::~QCameraParameters()
  *
  * RETURN     : string obj
  *==========================================================================*/
-String8 QCameraParameters::createSizesString(const cam_dimension_t *sizes, size_t len)
+std::string QCameraParameters::createSizesString(const cam_dimension_t *sizes, size_t len)
 {
-    String8 str;
+    std::string str;
     char buffer[32];
 
     if (len > 0) {
@@ -1210,10 +1210,10 @@ String8 QCameraParameters::createSizesString(const cam_dimension_t *sizes, size_
  *
  * RETURN     : string obj
  *==========================================================================*/
-template <typename valuesType, class mapType> String8 createValuesString(
+template <typename valuesType, class mapType> std::string createValuesString(
         const valuesType *values, size_t len, const mapType *map, size_t map_len)
 {
-    String8 str;
+    std::string str;
     int count = 0;
 
     for (size_t i = 0; i < len; i++ ) {
@@ -1243,10 +1243,10 @@ template <typename valuesType, class mapType> String8 createValuesString(
  *
  * RETURN     : string obj
  *==========================================================================*/
-template <class mapType> String8 createValuesStringFromMap(
+template <class mapType> std::string createValuesStringFromMap(
         const mapType *map, size_t map_len)
 {
-    String8 str;
+    std::string str;
 
     for (size_t i = 0; i < map_len; i++) {
         if (NULL != map[i].desc) {
@@ -1270,10 +1270,10 @@ template <class mapType> String8 createValuesStringFromMap(
  *
  * RETURN     : string obj
  *==========================================================================*/
-String8 QCameraParameters::createZoomRatioValuesString(uint32_t *zoomRatios,
+std::string QCameraParameters::createZoomRatioValuesString(uint32_t *zoomRatios,
         size_t length)
 {
-    String8 str;
+    std::string str;
     char buffer[32] = {0};
 
     if(length > 0){
@@ -1303,10 +1303,10 @@ String8 QCameraParameters::createZoomRatioValuesString(uint32_t *zoomRatios,
  *
  * RETURN     : string obj
  *==========================================================================*/
-String8 QCameraParameters::createHfrValuesString(const cam_hfr_info_t *values,
+std::string QCameraParameters::createHfrValuesString(const cam_hfr_info_t *values,
         size_t len, const QCameraMap<cam_hfr_mode_t> *map, size_t map_len)
 {
-    String8 str;
+    std::string str;
     int count = 0;
 
     //Create HFR supported size string.
@@ -1342,9 +1342,9 @@ String8 QCameraParameters::createHfrValuesString(const cam_hfr_info_t *values,
  *
  * RETURN     : string obj
  *==========================================================================*/
-String8 QCameraParameters::createHfrSizesString(const cam_hfr_info_t *values, size_t len)
+std::string QCameraParameters::createHfrSizesString(const cam_hfr_info_t *values, size_t len)
 {
-    String8 str;
+    std::string str;
     char buffer[32];
 
     if (len > 0) {
@@ -1370,10 +1370,10 @@ String8 QCameraParameters::createHfrSizesString(const cam_hfr_info_t *values, si
  *
  * RETURN     : string obj
  *==========================================================================*/
-String8 QCameraParameters::createFpsString(cam_fps_range_t &fps)
+std::string QCameraParameters::createFpsString(cam_fps_range_t &fps)
 {
     char buffer[32];
-    String8 fpsValues;
+    std::string fpsValues;
 
     int min_fps = int(fps.min_fps);
     int max_fps = int(fps.max_fps);
@@ -1409,10 +1409,10 @@ String8 QCameraParameters::createFpsString(cam_fps_range_t &fps)
  *
  * RETURN     : string obj
  *==========================================================================*/
-String8 QCameraParameters::createFpsRangeString(const cam_fps_range_t* fps,
+std::string QCameraParameters::createFpsRangeString(const cam_fps_range_t* fps,
         size_t len, int &default_fps_index)
 {
-    String8 str;
+    std::string str;
     char buffer[32];
     int max_range = 0;
     int min_fps, max_fps;
@@ -5246,7 +5246,7 @@ int32_t QCameraParameters::checkFeatureConcurrency()
  *              NO_ERROR  -- success
  *              none-zero failure code
  *==========================================================================*/
-int32_t QCameraParameters::updateParameters(const String8& p,
+int32_t QCameraParameters::updateParameters(const std::string& p,
         bool &needRestart)
 {
     int32_t final_rc = NO_ERROR;
@@ -5426,10 +5426,10 @@ int32_t QCameraParameters::initDefaultParameters()
     // Set supported preview sizes
     if (m_pCapability->preview_sizes_tbl_cnt > 0 &&
         m_pCapability->preview_sizes_tbl_cnt <= MAX_SIZES_CNT) {
-        String8 previewSizeValues = createSizesString(
+        std::string previewSizeValues = createSizesString(
                 m_pCapability->preview_sizes_tbl, m_pCapability->preview_sizes_tbl_cnt);
-        set(KEY_SUPPORTED_PREVIEW_SIZES, previewSizeValues.string());
-        LOGH("supported preview sizes: %s", previewSizeValues.string());
+        set(KEY_SUPPORTED_PREVIEW_SIZES, previewSizeValues.c_str());
+        LOGH("supported preview sizes: %s", previewSizeValues.c_str());
         // Set default preview size
         CameraParameters::setPreviewSize(m_pCapability->preview_sizes_tbl[0].width,
                                          m_pCapability->preview_sizes_tbl[0].height);
@@ -5440,17 +5440,17 @@ int32_t QCameraParameters::initDefaultParameters()
     // Set supported video sizes
     if (m_pCapability->video_sizes_tbl_cnt > 0 &&
         m_pCapability->video_sizes_tbl_cnt <= MAX_SIZES_CNT) {
-        String8 videoSizeValues = createSizesString(
+        std::string videoSizeValues = createSizesString(
                 m_pCapability->video_sizes_tbl, m_pCapability->video_sizes_tbl_cnt);
-        set(KEY_SUPPORTED_VIDEO_SIZES, videoSizeValues.string());
-        LOGH("supported video sizes: %s", videoSizeValues.string());
+        set(KEY_SUPPORTED_VIDEO_SIZES, videoSizeValues.c_str());
+        LOGH("supported video sizes: %s", videoSizeValues.c_str());
         // Set default video size
         CameraParameters::setVideoSize(m_pCapability->video_sizes_tbl[0].width,
                                        m_pCapability->video_sizes_tbl[0].height);
 
         //Set preferred Preview size for video
-        String8 vSize = createSizesString(&m_pCapability->preview_sizes_tbl[0], 1);
-        set(KEY_PREFERRED_PREVIEW_SIZE_FOR_VIDEO, vSize.string());
+        std::string vSize = createSizesString(&m_pCapability->preview_sizes_tbl[0], 1);
+        set(KEY_PREFERRED_PREVIEW_SIZE_FOR_VIDEO, vSize.c_str());
     } else {
         LOGW("supported video sizes cnt is 0 or exceeds max!!!");
     }
@@ -5458,10 +5458,10 @@ int32_t QCameraParameters::initDefaultParameters()
     // Set supported picture sizes
     if (m_pCapability->picture_sizes_tbl_cnt > 0 &&
         m_pCapability->picture_sizes_tbl_cnt <= MAX_SIZES_CNT) {
-        String8 pictureSizeValues = createSizesString(
+        std::string pictureSizeValues = createSizesString(
                 m_pCapability->picture_sizes_tbl, m_pCapability->picture_sizes_tbl_cnt);
-        set(KEY_SUPPORTED_PICTURE_SIZES, pictureSizeValues.string());
-        LOGH("supported pic sizes: %s", pictureSizeValues.string());
+        set(KEY_SUPPORTED_PICTURE_SIZES, pictureSizeValues.c_str());
+        LOGH("supported pic sizes: %s", pictureSizeValues.c_str());
         // Set default picture size to the smallest resolution
         CameraParameters::setPictureSize(
            m_pCapability->picture_sizes_tbl[m_pCapability->picture_sizes_tbl_cnt-1].width,
@@ -5481,9 +5481,9 @@ int32_t QCameraParameters::initDefaultParameters()
         if(rc_s == NO_ERROR){
             cam_dimension_t *totalSizeTbl = m_reprocScaleParam.getTotalSizeTbl();
             size_t totalSizeCnt = m_reprocScaleParam.getTotalSizeTblCnt();
-            String8 pictureSizeValues = createSizesString(totalSizeTbl, totalSizeCnt);
-            set(KEY_SUPPORTED_PICTURE_SIZES, pictureSizeValues.string());
-            LOGH("scaled supported pic sizes: %s", pictureSizeValues.string());
+            std::string pictureSizeValues = createSizesString(totalSizeTbl, totalSizeCnt);
+            set(KEY_SUPPORTED_PICTURE_SIZES, pictureSizeValues.c_str());
+            LOGH("scaled supported pic sizes: %s", pictureSizeValues.c_str());
         }else{
             m_reprocScaleParam.setScaleEnable(false);
             LOGW("reset scaled picture size table failed.");
@@ -5493,10 +5493,10 @@ int32_t QCameraParameters::initDefaultParameters()
     }
 
     // Set supported thumbnail sizes
-    String8 thumbnailSizeValues = createSizesString(
+    std::string thumbnailSizeValues = createSizesString(
             THUMBNAIL_SIZES_MAP,
             PARAM_MAP_SIZE(THUMBNAIL_SIZES_MAP));
-    set(KEY_SUPPORTED_JPEG_THUMBNAIL_SIZES, thumbnailSizeValues.string());
+    set(KEY_SUPPORTED_JPEG_THUMBNAIL_SIZES, thumbnailSizeValues.c_str());
     // Set default thumnail size
     set(KEY_JPEG_THUMBNAIL_WIDTH, THUMBNAIL_SIZES_MAP[0].width);
     set(KEY_JPEG_THUMBNAIL_HEIGHT, THUMBNAIL_SIZES_MAP[0].height);
@@ -5504,22 +5504,22 @@ int32_t QCameraParameters::initDefaultParameters()
     // Set supported livesnapshot sizes
     if (m_pCapability->livesnapshot_sizes_tbl_cnt > 0 &&
         m_pCapability->livesnapshot_sizes_tbl_cnt <= MAX_SIZES_CNT) {
-        String8 liveSnpashotSizeValues = createSizesString(
+        std::string liveSnpashotSizeValues = createSizesString(
                 m_pCapability->livesnapshot_sizes_tbl,
                 m_pCapability->livesnapshot_sizes_tbl_cnt);
-        set(KEY_QC_SUPPORTED_LIVESNAPSHOT_SIZES, liveSnpashotSizeValues.string());
-        LOGD("supported live snapshot sizes: %s", liveSnpashotSizeValues.string());
+        set(KEY_QC_SUPPORTED_LIVESNAPSHOT_SIZES, liveSnpashotSizeValues.c_str());
+        LOGD("supported live snapshot sizes: %s", liveSnpashotSizeValues.c_str());
         m_LiveSnapshotSize =
             m_pCapability->livesnapshot_sizes_tbl[m_pCapability->livesnapshot_sizes_tbl_cnt-1];
     }
 
     // Set supported preview formats
-    String8 previewFormatValues = createValuesString(
+    std::string previewFormatValues = createValuesString(
             m_pCapability->supported_preview_fmts,
             m_pCapability->supported_preview_fmt_cnt,
             PREVIEW_FORMATS_MAP,
             PARAM_MAP_SIZE(PREVIEW_FORMATS_MAP));
-    set(KEY_SUPPORTED_PREVIEW_FORMATS, previewFormatValues.string());
+    set(KEY_SUPPORTED_PREVIEW_FORMATS, previewFormatValues.c_str());
     // Set default preview format
     CameraParameters::setPreviewFormat(PIXEL_FORMAT_YUV420SP);
 
@@ -5528,18 +5528,18 @@ int32_t QCameraParameters::initDefaultParameters()
     set(KEY_VIDEO_FRAME_FORMAT, PIXEL_FORMAT_ANDROID_OPAQUE);
 
     // Set supported picture formats
-    String8 pictureTypeValues(PIXEL_FORMAT_JPEG);
-    String8 str = createValuesString(
+    std::string pictureTypeValues(PIXEL_FORMAT_JPEG);
+    std::string str = createValuesString(
             m_pCapability->supported_raw_fmts,
             m_pCapability->supported_raw_fmt_cnt,
             PICTURE_TYPES_MAP,
             PARAM_MAP_SIZE(PICTURE_TYPES_MAP));
-    if (str.string() != NULL) {
+    if (str.c_str() != NULL) {
         pictureTypeValues.append(",");
         pictureTypeValues.append(str);
     }
 
-    set(KEY_SUPPORTED_PICTURE_FORMATS, pictureTypeValues.string());
+    set(KEY_SUPPORTED_PICTURE_FORMATS, pictureTypeValues.c_str());
     // Set default picture Format
     CameraParameters::setPictureFormat(PIXEL_FORMAT_JPEG);
     // Set raw image size
@@ -5558,10 +5558,10 @@ int32_t QCameraParameters::initDefaultParameters()
     if (m_pCapability->fps_ranges_tbl_cnt > 0 &&
         m_pCapability->fps_ranges_tbl_cnt <= MAX_SIZES_CNT) {
         int default_fps_index = 0;
-        String8 fpsRangeValues = createFpsRangeString(m_pCapability->fps_ranges_tbl,
+        std::string fpsRangeValues = createFpsRangeString(m_pCapability->fps_ranges_tbl,
                                                       m_pCapability->fps_ranges_tbl_cnt,
                                                       default_fps_index);
-        set(KEY_SUPPORTED_PREVIEW_FPS_RANGE, fpsRangeValues.string());
+        set(KEY_SUPPORTED_PREVIEW_FPS_RANGE, fpsRangeValues.c_str());
 
         int min_fps =
             int(m_pCapability->fps_ranges_tbl[default_fps_index].min_fps * 1000);
@@ -5572,9 +5572,9 @@ int32_t QCameraParameters::initDefaultParameters()
         setPreviewFpsRange(min_fps, max_fps, min_fps, max_fps);
 
         // Set legacy preview fps
-        String8 fpsValues = createFpsString(m_pCapability->fps_ranges_tbl[default_fps_index]);
-        set(KEY_SUPPORTED_PREVIEW_FRAME_RATES, fpsValues.string());
-        LOGH("supported fps rates: %s", fpsValues.string());
+        std::string fpsValues = createFpsString(m_pCapability->fps_ranges_tbl[default_fps_index]);
+        set(KEY_SUPPORTED_PREVIEW_FRAME_RATES, fpsValues.c_str());
+        LOGH("supported fps rates: %s", fpsValues.c_str());
         CameraParameters::setPreviewFrameRate(int(m_pCapability->fps_ranges_tbl[default_fps_index].max_fps));
     } else {
         LOGW("supported fps ranges cnt is 0 or exceeds max!!!");
@@ -5582,7 +5582,7 @@ int32_t QCameraParameters::initDefaultParameters()
 
     // Set supported focus modes
     if (m_pCapability->supported_focus_modes_cnt > 0) {
-        String8 focusModeValues = createValuesString(
+        std::string focusModeValues = createValuesString(
                 m_pCapability->supported_focus_modes,
                 m_pCapability->supported_focus_modes_cnt,
                 FOCUS_MODES_MAP,
@@ -5655,7 +5655,7 @@ int32_t QCameraParameters::initDefaultParameters()
             m_pCapability->max_focus_pos[CAM_MANUAL_FOCUS_MODE_DIOPTER]);
 
     //set supported manual focus modes
-    String8 manualFocusModes(VALUE_OFF);
+    std::string manualFocusModes(VALUE_OFF);
     if (m_pCapability->supported_focus_modes_cnt > 1 &&
         m_pCapability->min_focus_distance > 0) {
         manualFocusModes.append(",");
@@ -5663,7 +5663,7 @@ int32_t QCameraParameters::initDefaultParameters()
         manualFocusModes.append(",");
         manualFocusModes.append(KEY_QC_FOCUS_DIOPTER_MODE);
     }
-    set(KEY_QC_SUPPORTED_MANUAL_FOCUS_MODES, manualFocusModes.string());
+    set(KEY_QC_SUPPORTED_MANUAL_FOCUS_MODES, manualFocusModes.c_str());
 
     // Set Saturation
     set(KEY_QC_MIN_SATURATION, m_pCapability->saturation_ctrl.min_value);
@@ -5696,12 +5696,12 @@ int32_t QCameraParameters::initDefaultParameters()
     setBrightness(m_pCapability->brightness_ctrl.def_value);
 
     // Set Auto exposure
-    String8 autoExposureValues = createValuesString(
+    std::string autoExposureValues = createValuesString(
             m_pCapability->supported_aec_modes,
             m_pCapability->supported_aec_modes_cnt,
             AUTO_EXPOSURE_MAP,
             PARAM_MAP_SIZE(AUTO_EXPOSURE_MAP));
-    set(KEY_QC_SUPPORTED_AUTO_EXPOSURE, autoExposureValues.string());
+    set(KEY_QC_SUPPORTED_AUTO_EXPOSURE, autoExposureValues.c_str());
     setAutoExposure(AUTO_EXPOSURE_CENTER_WEIGHTED);
 
     // Set Exposure Compensation
@@ -5711,24 +5711,24 @@ int32_t QCameraParameters::initDefaultParameters()
     setExposureCompensation(m_pCapability->exposure_compensation_default); // 0
 
     // Set Instant AEC modes
-    String8 instantAECModes = createValuesString(
+    std::string instantAECModes = createValuesString(
             m_pCapability->supported_instant_aec_modes,
             m_pCapability->supported_instant_aec_modes_cnt,
             INSTANT_AEC_MODES_MAP,
             PARAM_MAP_SIZE(INSTANT_AEC_MODES_MAP));
-    set(KEY_QC_INSTANT_AEC_SUPPORTED_MODES, instantAECModes.string());
+    set(KEY_QC_INSTANT_AEC_SUPPORTED_MODES, instantAECModes.c_str());
 
     // Set Instant Capture modes
-    String8 instantCaptureModes = createValuesString(
+    std::string instantCaptureModes = createValuesString(
             m_pCapability->supported_instant_aec_modes,
             m_pCapability->supported_instant_aec_modes_cnt,
             INSTANT_CAPTURE_MODES_MAP,
             PARAM_MAP_SIZE(INSTANT_CAPTURE_MODES_MAP));
-    set(KEY_QC_INSTANT_CAPTURE_SUPPORTED_MODES, instantCaptureModes.string());
+    set(KEY_QC_INSTANT_CAPTURE_SUPPORTED_MODES, instantCaptureModes.c_str());
 
 
     // Set Antibanding
-    String8 antibandingValues = createValuesString(
+    std::string antibandingValues = createValuesString(
             m_pCapability->supported_antibandings,
             m_pCapability->supported_antibandings_cnt,
             ANTIBANDING_MODES_MAP,
@@ -5737,7 +5737,7 @@ int32_t QCameraParameters::initDefaultParameters()
     setAntibanding(ANTIBANDING_AUTO);
 
     // Set Effect
-    String8 effectValues = createValuesString(
+    std::string effectValues = createValuesString(
             m_pCapability->supported_effects,
             m_pCapability->supported_effects_cnt,
             EFFECT_MODES_MAP,
@@ -5752,7 +5752,7 @@ int32_t QCameraParameters::initDefaultParameters()
     setEffect(EFFECT_NONE);
 
     // Set WhiteBalance
-    String8 whitebalanceValues = createValuesString(
+    std::string whitebalanceValues = createValuesString(
             m_pCapability->supported_white_balances,
             m_pCapability->supported_white_balances_cnt,
             WHITE_BALANCE_MODES_MAP,
@@ -5774,18 +5774,18 @@ int32_t QCameraParameters::initDefaultParameters()
     setFloat(KEY_QC_MAX_WB_GAIN, m_pCapability->max_wb_gain);
 
     //set supported manual wb modes
-    String8 manualWBModes(VALUE_OFF);
+    std::string manualWBModes(VALUE_OFF);
     if(m_pCapability->sensor_type.sens_type != CAM_SENSOR_YUV) {
         manualWBModes.append(",");
         manualWBModes.append(KEY_QC_WB_CCT_MODE);
         manualWBModes.append(",");
         manualWBModes.append(KEY_QC_WB_GAIN_MODE);
     }
-    set(KEY_QC_SUPPORTED_MANUAL_WB_MODES, manualWBModes.string());
+    set(KEY_QC_SUPPORTED_MANUAL_WB_MODES, manualWBModes.c_str());
 
     // Set Flash mode
     if(m_pCapability->supported_flash_modes_cnt > 0) {
-       String8 flashValues = createValuesString(
+       std::string flashValues = createValuesString(
                m_pCapability->supported_flash_modes,
                m_pCapability->supported_flash_modes_cnt,
                FLASH_MODES_MAP,
@@ -5797,7 +5797,7 @@ int32_t QCameraParameters::initDefaultParameters()
     }
 
     // Set Scene Mode
-    String8 sceneModeValues = createValuesString(
+    std::string sceneModeValues = createValuesString(
             m_pCapability->supported_scene_modes,
             m_pCapability->supported_scene_modes_cnt,
             SCENE_MODES_MAP,
@@ -5806,31 +5806,31 @@ int32_t QCameraParameters::initDefaultParameters()
     setSceneMode(SCENE_MODE_AUTO);
 
     // Set CDS Mode
-    String8 cdsModeValues = createValuesStringFromMap(
+    std::string cdsModeValues = createValuesStringFromMap(
             CDS_MODES_MAP,
             PARAM_MAP_SIZE(CDS_MODES_MAP));
     set(KEY_QC_SUPPORTED_CDS_MODES, cdsModeValues);
 
     // Set video CDS Mode
-    String8 videoCdsModeValues = createValuesStringFromMap(
+    std::string videoCdsModeValues = createValuesStringFromMap(
             CDS_MODES_MAP,
             PARAM_MAP_SIZE(CDS_MODES_MAP));
     set(KEY_QC_SUPPORTED_VIDEO_CDS_MODES, videoCdsModeValues);
 
     // Set TNR Mode
-    String8 tnrModeValues = createValuesStringFromMap(
+    std::string tnrModeValues = createValuesStringFromMap(
             ON_OFF_MODES_MAP,
             PARAM_MAP_SIZE(ON_OFF_MODES_MAP));
     set(KEY_QC_SUPPORTED_TNR_MODES, tnrModeValues);
 
     // Set video TNR Mode
-    String8 videoTnrModeValues = createValuesStringFromMap(
+    std::string videoTnrModeValues = createValuesStringFromMap(
             ON_OFF_MODES_MAP,
             PARAM_MAP_SIZE(ON_OFF_MODES_MAP));
     set(KEY_QC_SUPPORTED_VIDEO_TNR_MODES, videoTnrModeValues);
 
     // Set ISO Mode
-    String8 isoValues = createValuesString(
+    std::string isoValues = createValuesString(
             m_pCapability->supported_iso_modes,
             m_pCapability->supported_iso_modes_cnt,
             ISO_MODES_MAP,
@@ -5839,7 +5839,7 @@ int32_t QCameraParameters::initDefaultParameters()
     setISOValue(ISO_AUTO);
 
     // Set exposure time
-    String8 manualExpModes(VALUE_OFF);
+    std::string manualExpModes(VALUE_OFF);
     bool expTimeSupported = false;
     bool manualISOSupported = false;
     //capability values are in nano sec, convert to milli sec for upper layers
@@ -5876,26 +5876,26 @@ int32_t QCameraParameters::initDefaultParameters()
         manualExpModes.append(KEY_QC_USER_SETTING);
     }
     //finally set supported manual exposure modes
-    set(KEY_QC_SUPPORTED_MANUAL_EXPOSURE_MODES, manualExpModes.string());
+    set(KEY_QC_SUPPORTED_MANUAL_EXPOSURE_MODES, manualExpModes.c_str());
 
     // Set HFR
-    String8 hfrValues = createHfrValuesString(
+    std::string hfrValues = createHfrValuesString(
             m_pCapability->hfr_tbl,
             m_pCapability->hfr_tbl_cnt,
             HFR_MODES_MAP,
             PARAM_MAP_SIZE(HFR_MODES_MAP));
-    set(KEY_QC_SUPPORTED_VIDEO_HIGH_FRAME_RATE_MODES, hfrValues.string());
+    set(KEY_QC_SUPPORTED_VIDEO_HIGH_FRAME_RATE_MODES, hfrValues.c_str());
     set(KEY_QC_VIDEO_HIGH_SPEED_RECORDING, "off");
     set(KEY_QC_VIDEO_HIGH_FRAME_RATE, "off");
-    String8 hfrSizeValues = createHfrSizesString(
+    std::string hfrSizeValues = createHfrSizesString(
             m_pCapability->hfr_tbl,
             m_pCapability->hfr_tbl_cnt);
-    set(KEY_QC_SUPPORTED_HFR_SIZES, hfrSizeValues.string());
-    LOGD("HFR values = %s HFR Sizes = %s", hfrValues.string(), hfrSizeValues.string());
+    set(KEY_QC_SUPPORTED_HFR_SIZES, hfrSizeValues.c_str());
+    LOGD("HFR values = %s HFR Sizes = %s", hfrValues.c_str(), hfrSizeValues.c_str());
     setHighFrameRate(CAM_HFR_MODE_OFF);
 
     // Set Focus algorithms
-    String8 focusAlgoValues = createValuesString(
+    std::string focusAlgoValues = createValuesString(
             m_pCapability->supported_focus_algos,
             m_pCapability->supported_focus_algos_cnt,
             FOCUS_ALGO_MAP,
@@ -5905,7 +5905,7 @@ int32_t QCameraParameters::initDefaultParameters()
 
     // Set Zoom Ratios
     if (m_pCapability->zoom_supported > 0) {
-        String8 zoomRatioValues = createZoomRatioValuesString(
+        std::string zoomRatioValues = createZoomRatioValuesString(
                 m_pCapability->zoom_ratio_tbl,
                 m_pCapability->zoom_ratio_tbl_cnt);
         set(KEY_ZOOM_RATIOS, zoomRatioValues);
@@ -5920,7 +5920,7 @@ int32_t QCameraParameters::initDefaultParameters()
     if (strlen(prop) > 0) {
         set(KEY_QC_CAPTURE_BURST_EXPOSURE, prop);
     }
-    String8 bracketingValues = createValuesStringFromMap(
+    std::string bracketingValues = createValuesStringFromMap(
             BRACKETING_MODES_MAP,
             PARAM_MAP_SIZE(BRACKETING_MODES_MAP));
     set(KEY_QC_SUPPORTED_AE_BRACKET_MODES, bracketingValues);
@@ -5931,7 +5931,7 @@ int32_t QCameraParameters::initDefaultParameters()
         if ((CAM_FOCUS_MODE_AUTO == m_pCapability->supported_focus_modes[i]) &&
                 ((m_pCapability->qcom_supported_feature_mask &
                         CAM_QCOM_FEATURE_UBIFOCUS) > 0)) {
-            String8 afBracketingValues = createValuesStringFromMap(
+            std::string afBracketingValues = createValuesStringFromMap(
                     AF_BRACKETING_MODES_MAP,
                     PARAM_MAP_SIZE(AF_BRACKETING_MODES_MAP));
             set(KEY_QC_SUPPORTED_AF_BRACKET_MODES, afBracketingValues);
@@ -5946,7 +5946,7 @@ int32_t QCameraParameters::initDefaultParameters()
         if ((CAM_FOCUS_MODE_AUTO == m_pCapability->supported_focus_modes[i]) &&
                 (m_pCapability->qcom_supported_feature_mask &
                     CAM_QCOM_FEATURE_REFOCUS) > 0) {
-            String8 reFocusValues = createValuesStringFromMap(
+            std::string reFocusValues = createValuesStringFromMap(
                     RE_FOCUS_MODES_MAP,
                     PARAM_MAP_SIZE(RE_FOCUS_MODES_MAP));
             set(KEY_QC_SUPPORTED_RE_FOCUS_MODES, reFocusValues);
@@ -5958,7 +5958,7 @@ int32_t QCameraParameters::initDefaultParameters()
     if ((m_pCapability->supported_flash_modes_cnt > 0) &&
             (m_pCapability->qcom_supported_feature_mask &
             CAM_QCOM_FEATURE_CHROMA_FLASH) > 0) {
-        String8 chromaFlashValues = createValuesStringFromMap(
+        std::string chromaFlashValues = createValuesStringFromMap(
                 CHROMA_FLASH_MODES_MAP,
                 PARAM_MAP_SIZE(CHROMA_FLASH_MODES_MAP));
         set(KEY_QC_SUPPORTED_CHROMA_FLASH_MODES, chromaFlashValues);
@@ -5969,7 +5969,7 @@ int32_t QCameraParameters::initDefaultParameters()
     if (m_pCapability->zoom_supported &&
             (m_pCapability->qcom_supported_feature_mask &
             CAM_QCOM_FEATURE_OPTIZOOM) > 0){
-        String8 optiZoomValues = createValuesStringFromMap(
+        std::string optiZoomValues = createValuesStringFromMap(
                 OPTI_ZOOM_MODES_MAP,
                 PARAM_MAP_SIZE(OPTI_ZOOM_MODES_MAP));
         set(KEY_QC_SUPPORTED_OPTI_ZOOM_MODES, optiZoomValues);
@@ -5981,17 +5981,17 @@ int32_t QCameraParameters::initDefaultParameters()
             (CAM_QCOM_FEATURE_SENSOR_HDR | CAM_QCOM_FEATURE_HDR);
     if (supported_hdr_modes) {
         if (CAM_QCOM_FEATURE_SENSOR_HDR == supported_hdr_modes) {
-            String8 hdrModeValues;
+            std::string hdrModeValues;
             hdrModeValues.append(HDR_MODE_SENSOR);
             set(KEY_QC_SUPPORTED_KEY_QC_HDR_MODES, hdrModeValues);
             setHDRMode(HDR_MODE_SENSOR);
         } else if (CAM_QCOM_FEATURE_HDR == supported_hdr_modes) {
-            String8 hdrModeValues;
+            std::string hdrModeValues;
             hdrModeValues.append(HDR_MODE_MULTI_FRAME);
             set(KEY_QC_SUPPORTED_KEY_QC_HDR_MODES, hdrModeValues);
             setHDRMode(HDR_MODE_MULTI_FRAME);
         } else {
-            String8 hdrModeValues = createValuesStringFromMap(
+            std::string hdrModeValues = createValuesStringFromMap(
                     HDR_MODES_MAP,
                     PARAM_MAP_SIZE(HDR_MODES_MAP));
             set(KEY_QC_SUPPORTED_KEY_QC_HDR_MODES, hdrModeValues);
@@ -6000,7 +6000,7 @@ int32_t QCameraParameters::initDefaultParameters()
     }
 
     //Set HDR need 1x
-    String8 hdrNeed1xValues;
+    std::string hdrNeed1xValues;
     if (!m_bHDRModeSensor) {
         hdrNeed1xValues = createValuesStringFromMap(TRUE_FALSE_MODES_MAP,
                 PARAM_MAP_SIZE(TRUE_FALSE_MODES_MAP));
@@ -6012,7 +6012,7 @@ int32_t QCameraParameters::initDefaultParameters()
 
     //Set True Portrait
     if ((m_pCapability->qcom_supported_feature_mask & CAM_QCOM_FEATURE_TRUEPORTRAIT) > 0) {
-        String8 truePortraitValues = createValuesStringFromMap(
+        std::string truePortraitValues = createValuesStringFromMap(
                 TRUE_PORTRAIT_MODES_MAP,
                 PARAM_MAP_SIZE(TRUE_PORTRAIT_MODES_MAP));
         set(KEY_QC_SUPPORTED_TRUE_PORTRAIT_MODES, truePortraitValues);
@@ -6020,9 +6020,9 @@ int32_t QCameraParameters::initDefaultParameters()
 
     // Set Denoise
     if ((m_pCapability->qcom_supported_feature_mask & CAM_QCOM_FEATURE_DENOISE2D) > 0){
-    String8 denoiseValues = createValuesStringFromMap(
+    std::string denoiseValues = createValuesStringFromMap(
         DENOISE_ON_OFF_MODES_MAP, PARAM_MAP_SIZE(DENOISE_ON_OFF_MODES_MAP));
-    set(KEY_QC_SUPPORTED_DENOISE, denoiseValues.string());
+    set(KEY_QC_SUPPORTED_DENOISE, denoiseValues.c_str());
 #ifdef DEFAULT_DENOISE_MODE_ON
     setWaveletDenoise(DENOISE_ON);
 #else
@@ -6031,7 +6031,7 @@ int32_t QCameraParameters::initDefaultParameters()
     }
 
     // Set feature enable/disable
-    String8 enableDisableValues = createValuesStringFromMap(
+    std::string enableDisableValues = createValuesStringFromMap(
             ENABLE_DISABLE_MODES_MAP, PARAM_MAP_SIZE(ENABLE_DISABLE_MODES_MAP));
 
     // Set Lens Shading
@@ -6061,7 +6061,7 @@ int32_t QCameraParameters::initDefaultParameters()
     setToneMapMode(true, false);
 
     // Set feature on/off
-    String8 onOffValues = createValuesStringFromMap(
+    std::string onOffValues = createValuesStringFromMap(
             ON_OFF_MODES_MAP, PARAM_MAP_SIZE(ON_OFF_MODES_MAP));
 
     //Set See more (LLVD)
@@ -6074,7 +6074,7 @@ int32_t QCameraParameters::initDefaultParameters()
     //Set Still more
     if (m_pCapability->qcom_supported_feature_mask &
             CAM_QCOM_FEATURE_STILLMORE) {
-        String8 stillMoreValues = createValuesStringFromMap(
+        std::string stillMoreValues = createValuesStringFromMap(
                 STILL_MORE_MODES_MAP,
                 PARAM_MAP_SIZE(STILL_MORE_MODES_MAP));
         set(KEY_QC_SUPPORTED_STILL_MORE_MODES, stillMoreValues);
@@ -6084,7 +6084,7 @@ int32_t QCameraParameters::initDefaultParameters()
     //Set Noise Reduction mode
     if (m_pCapability->qcom_supported_feature_mask &
             CAM_QTI_FEATURE_SW_TNR) {
-        String8 noiseReductionModesValues = createValuesStringFromMap(
+        std::string noiseReductionModesValues = createValuesStringFromMap(
                 NOISE_REDUCTION_MODES_MAP, PARAM_MAP_SIZE(NOISE_REDUCTION_MODES_MAP));
         set(KEY_QC_NOISE_REDUCTION_MODE_VALUES, noiseReductionModesValues);
         setNoiseReductionMode(VALUE_OFF);
@@ -6177,7 +6177,7 @@ int32_t QCameraParameters::initDefaultParameters()
     // Set VT TimeStamp
     set(KEY_QC_VT_ENABLE, VALUE_DISABLE);
     //Set Touch AF/AEC
-    String8 touchValues = createValuesStringFromMap(
+    std::string touchValues = createValuesStringFromMap(
             TOUCH_AF_AEC_MODES_MAP, PARAM_MAP_SIZE(TOUCH_AF_AEC_MODES_MAP));
 
     set(KEY_QC_SUPPORTED_TOUCH_AF_AEC, touchValues);
@@ -6185,7 +6185,7 @@ int32_t QCameraParameters::initDefaultParameters()
 
     //set flip mode
     if ((m_pCapability->qcom_supported_feature_mask & CAM_QCOM_FEATURE_FLIP) > 0) {
-        String8 flipModes = createValuesStringFromMap(
+        std::string flipModes = createValuesStringFromMap(
                 FLIP_MODES_MAP, PARAM_MAP_SIZE(FLIP_MODES_MAP));
         set(KEY_QC_SUPPORTED_FLIP_MODES, flipModes);
         set(KEY_QC_PREVIEW_FLIP, FLIP_MODE_OFF);
@@ -6240,10 +6240,10 @@ int32_t QCameraParameters::initDefaultParameters()
     }
 
     //Set Video Rotation
-    String8 videoRotationValues = createValuesStringFromMap(VIDEO_ROTATION_MODES_MAP,
+    std::string videoRotationValues = createValuesStringFromMap(VIDEO_ROTATION_MODES_MAP,
             PARAM_MAP_SIZE(VIDEO_ROTATION_MODES_MAP));
 
-    set(KEY_QC_SUPPORTED_VIDEO_ROTATION_VALUES, videoRotationValues.string());
+    set(KEY_QC_SUPPORTED_VIDEO_ROTATION_VALUES, videoRotationValues.c_str());
     set(KEY_QC_VIDEO_ROTATION, VIDEO_ROTATION_0);
 
     //Check for EZTune
@@ -6454,7 +6454,7 @@ void QCameraParameters::deinit()
     }
 
     //clear all entries in the map
-    String8 emptyStr;
+    std::string emptyStr;
     QCameraParameters::unflatten(emptyStr);
 
     if ((NULL != m_pCamOpsTbl) && (m_pCamOpsTbl->ops != NULL)) {
@@ -10523,7 +10523,7 @@ int32_t QCameraParameters::getStreamDimension(cam_stream_type_t streamType,
 char* QCameraParameters::getParameters()
 {
     char* strParams = NULL;
-    String8 str;
+    std::string str;
 
     int cur_width, cur_height;
     //Need take care Scale picture size
@@ -10534,7 +10534,7 @@ char* QCameraParameters::getParameters()
         m_reprocScaleParam.getPicSizeFromAPK(scale_width,scale_height);
         getPictureSize(&cur_width, &cur_height);
 
-        String8 pic_size;
+        std::string pic_size;
         char buffer[32];
         snprintf(buffer, sizeof(buffer), "%dx%d", scale_width, scale_height);
         pic_size.append(buffer);
@@ -10545,14 +10545,14 @@ char* QCameraParameters::getParameters()
     strParams = (char *)malloc(sizeof(char)*(str.length()+1));
     if(strParams != NULL){
         memset(strParams, 0, sizeof(char)*(str.length()+1));
-        strlcpy(strParams, str.string(), str.length()+1);
+        strlcpy(strParams, str.c_str(), str.length()+1);
         strParams[str.length()] = 0;
     }
 
     if(m_reprocScaleParam.isScaleEnabled() &&
         m_reprocScaleParam.isUnderScaling()){
         //need set back picture size
-        String8 pic_size;
+        std::string pic_size;
         char buffer[32];
         snprintf(buffer, sizeof(buffer), "%dx%d", cur_width, cur_height);
         pic_size.append(buffer);
@@ -11143,7 +11143,7 @@ int QCameraParameters::parseGPSCoordinate(const char *coord_str, rat_t* coord)
  *              NO_ERROR  -- success
  *              none-zero failure code
  *==========================================================================*/
-int32_t QCameraParameters::getExifDateTime(String8 &dateTime, String8 &subsecTime)
+int32_t QCameraParameters::getExifDateTime(std::string &dateTime, std::string &subsecTime)
 {
     int32_t ret = NO_ERROR;
 
@@ -11157,12 +11157,12 @@ int32_t QCameraParameters::getExifDateTime(String8 &dateTime, String8 &subsecTim
         if (NULL != timeinfo) {
             //Write datetime according to EXIF Spec
             //"YYYY:MM:DD HH:MM:SS" (20 chars including \0)
-            dateTime = String8::format("%04d:%02d:%02d %02d:%02d:%02d",
+            dateTime = std::string::format("%04d:%02d:%02d %02d:%02d:%02d",
                     timeinfo->tm_year + 1900, timeinfo->tm_mon + 1,
                     timeinfo->tm_mday, timeinfo->tm_hour,
                     timeinfo->tm_min, timeinfo->tm_sec);
             //Write subsec according to EXIF Sepc
-            subsecTime = String8::format("%06ld", tv.tv_usec);
+            subsecTime = std::string::format("%06ld", tv.tv_usec);
         } else {
             LOGE("localtime_r() error");
             ret = UNKNOWN_ERROR;
@@ -11450,7 +11450,7 @@ int32_t QCameraParameters::getExifGpsDateTimeStamp(char *gpsDateStamp,
  *==========================================================================*/
 int32_t QCameraParameters::updateFocusDistances(cam_focus_distances_info_t *focusDistances)
 {
-    String8 str;
+    std::string str;
     char buffer[32] = {0};
     //set all distances to infinity if focus mode is infinity
     if(mFocusMode == CAM_FOCUS_MODE_INFINITY) {
@@ -11475,8 +11475,8 @@ int32_t QCameraParameters::updateFocusDistances(cam_focus_distances_info_t *focu
             str.append(buffer);
         }
     }
-    LOGH("setting KEY_FOCUS_DISTANCES as %s", __FUNCTION__, str.string());
-    set(QCameraParameters::KEY_FOCUS_DISTANCES, str.string());
+    LOGH("setting KEY_FOCUS_DISTANCES as %s", __FUNCTION__, str.c_str());
+    set(QCameraParameters::KEY_FOCUS_DISTANCES, str.c_str());
     return NO_ERROR;
 }
 
@@ -12433,7 +12433,7 @@ int32_t QCameraParameters::commitGetBatch()
  *==========================================================================*/
 int32_t QCameraParameters::updateParamEntry(const char *key, const char *value)
 {
-    m_tempMap.replaceValueFor(String8(key), String8(value));
+    m_tempMap.replaceValueFor(std::string(key), std::string(value));
     return NO_ERROR;
 }
 
@@ -12452,7 +12452,7 @@ int32_t QCameraParameters::commitParamChanges()
 {
     size_t size = m_tempMap.size();
     for (size_t i = 0; i < size; i++) {
-        String8 k, v;
+        std::string k, v;
         k = m_tempMap.keyAt(i);
         v = m_tempMap.valueAt(i);
         set(k, v);
@@ -14435,9 +14435,9 @@ int32_t QCameraParameters::setCustomParams(__unused const QCameraParameters& par
  *
  * RETURN     : Formatted string
  *==========================================================================*/
-String8 QCameraParameters::dump()
+std::string QCameraParameters::dump()
 {
-    String8 str("\n");
+    std::string str("\n");
     char s[128];
 
     snprintf(s, 128, "Preview Pixel Fmt: %d\n", getPreviewHalPixelFormat());

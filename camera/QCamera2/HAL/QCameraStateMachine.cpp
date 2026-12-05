@@ -3853,9 +3853,9 @@ bool QCameraStateMachine::isNonZSLCaptureRunning()
  *
  * RETURN     : Formatted string
  *==========================================================================*/
-String8 QCameraStateMachine::dump()
+std::string QCameraStateMachine::dump()
 {
-    String8 str("\n");
+    std::string str("\n");
     char s[128];
 
     snprintf(s, 128, "Is Preview Running: %d\n", isPreviewRunning());

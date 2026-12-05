@@ -635,7 +635,7 @@ private:
 
 public:
     QCameraParameters();
-    QCameraParameters(const String8 &params);
+    QCameraParameters(const std::string &params);
     ~QCameraParameters();
 
     int32_t allocate();
@@ -644,7 +644,7 @@ public:
                  QCameraAdjustFPS *);
     void deinit();
     int32_t initDefaultParameters();
-    int32_t updateParameters(const String8& params, bool &needRestart);
+    int32_t updateParameters(const std::string& params, bool &needRestart);
     int32_t commitParameters();
 
     char* getParameters();
@@ -700,7 +700,7 @@ public:
     uint8_t getAecFrameBoundValue() {return mAecFrameBound;};
     uint8_t getAecSkipDisplayFrameBound() {return mAecSkipDisplayFrameBound;};
 
-    int32_t getExifDateTime(String8 &dateTime, String8 &subsecTime);
+    int32_t getExifDateTime(std::string &dateTime, std::string &subsecTime);
     int32_t getExifFocalLength(rat_t *focalLenght);
     uint16_t getExifIsoSpeed();
     int32_t getExifGpsProcessingMethod(char *gpsProcessingMethod, uint32_t &count);
@@ -794,7 +794,7 @@ public:
     uint32_t getNumberInBufsForSingleShot();
     uint32_t getNumberOutBufsForSingleShot();
     int32_t setLongshotEnable(bool enable);
-    String8 dump();
+    std::string dump();
     inline bool isUbiRefocus() {return m_bReFocusOn &&
             (m_pCapability->refocus_af_bracketing_need.output_count > 1);};
     inline uint32_t getRefocusMaxMetaSize() {
@@ -1084,14 +1084,14 @@ private:
     bool validateCameraAreas(cam_area_t *areas, int num_areas);
     int parseGPSCoordinate(const char *coord_str, rat_t *coord);
     int32_t getRational(rat_t *rat, int num, int denom);
-    String8 createSizesString(const cam_dimension_t *sizes, size_t len);
-    String8 createHfrValuesString(const cam_hfr_info_t *values, size_t len,
+    std::string createSizesString(const cam_dimension_t *sizes, size_t len);
+    std::string createHfrValuesString(const cam_hfr_info_t *values, size_t len,
             const QCameraMap<cam_hfr_mode_t> *map, size_t map_len);
-    String8 createHfrSizesString(const cam_hfr_info_t *values, size_t len);
-    String8 createFpsRangeString(const cam_fps_range_t *fps,
+    std::string createHfrSizesString(const cam_hfr_info_t *values, size_t len);
+    std::string createFpsRangeString(const cam_fps_range_t *fps,
             size_t len, int &default_fps_index);
-    String8 createFpsString(cam_fps_range_t &fps);
-    String8 createZoomRatioValuesString(uint32_t *zoomRatios, size_t length);
+    std::string createFpsString(cam_fps_range_t &fps);
+    std::string createZoomRatioValuesString(uint32_t *zoomRatios, size_t length);
     int32_t setLedCalibration(const QCameraParameters& params);
     int32_t setLedCalibration(const char *calibration_mode);
     int32_t setAdvancedCaptureMode();
@@ -1207,7 +1207,7 @@ private:
     bool m_bHDRThumbnailProcessNeeded;        // if thumbnail need to be processed for HDR
     bool m_bHDR1xExtraBufferNeeded;     // if extra frame with exposure compensation 0 during HDR is needed
     bool m_bHDROutputCropEnabled;     // if HDR output frame need to be scaled to user resolution
-    DefaultKeyedVector<String8,String8> m_tempMap; // map for temororily store parameters to be set
+    DefaultKeyedVector<std::string,std::string> m_tempMap; // map for temororily store parameters to be set
     cam_fps_range_t m_default_fps_range;
     bool m_bAFBracketingOn;
     bool m_bReFocusOn;

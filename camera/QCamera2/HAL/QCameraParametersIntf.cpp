@@ -90,7 +90,7 @@ void QCameraParametersIntf::deinit()
     mImpl->deinit();
 }
 
-int32_t QCameraParametersIntf::updateParameters(const String8& params, bool &needRestart)
+int32_t QCameraParametersIntf::updateParameters(const std::string& params, bool &needRestart)
 {
     Mutex::Autolock lock(mLock);
     CHECK_PARAM_INTF(mImpl);
@@ -380,7 +380,7 @@ uint8_t QCameraParametersIntf::getAecSkipDisplayFrameBound()
 }
 
 int32_t QCameraParametersIntf::getExifDateTime(
-        String8 &dateTime, String8 &subsecTime)
+        std::string &dateTime, std::string &subsecTime)
 {
     Mutex::Autolock lock(mLock);
     CHECK_PARAM_INTF(mImpl);
@@ -948,7 +948,7 @@ int32_t QCameraParametersIntf::setLongshotEnable(bool enable)
     CHECK_PARAM_INTF(mImpl);
     return mImpl->setLongshotEnable(enable);
 }
-String8 QCameraParametersIntf::dump()
+std::string QCameraParametersIntf::dump()
 {
     Mutex::Autolock lock(mLock);
     CHECK_PARAM_INTF(mImpl);

@@ -30,7 +30,7 @@
 #ifndef ANDROID_HARDWARE_QCAMERA_PARAMETERS_INTF_H
 #define ANDROID_HARDWARE_QCAMERA_PARAMETERS_INTF_H
 
-#include <utils/String8.h>
+#include <utils/std::string.h>
 #include <utils/Mutex.h>
 #include "cam_intf.h"
 #include "cam_types.h"
@@ -72,7 +72,7 @@ public:
                  QCameraAdjustFPS *adjustFPS);
 
     void deinit();
-    int32_t updateParameters(const String8& params, bool &needRestart);
+    int32_t updateParameters(const std::string& params, bool &needRestart);
     int32_t commitParameters();
 
     char* getParameters();
@@ -127,7 +127,7 @@ public:
     uint8_t getAecFrameBoundValue();
     uint8_t getAecSkipDisplayFrameBound();
 
-    int32_t getExifDateTime(String8 &dateTime, String8 &subsecTime);
+    int32_t getExifDateTime(std::string &dateTime, std::string &subsecTime);
     int32_t getExifFocalLength(rat_t *focalLenght);
     uint16_t getExifIsoSpeed();
     int32_t getExifGpsProcessingMethod(char *gpsProcessingMethod,
@@ -218,7 +218,7 @@ public:
     uint32_t getNumberInBufsForSingleShot();
     uint32_t getNumberOutBufsForSingleShot();
     int32_t setLongshotEnable(bool enable);
-    String8 dump();
+    std::string dump();
     bool isUbiRefocus();
     uint32_t getRefocusMaxMetaSize();
     uint8_t getRefocusOutputCount();

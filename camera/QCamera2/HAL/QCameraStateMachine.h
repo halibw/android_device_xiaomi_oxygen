@@ -195,7 +195,7 @@ public:
     bool isPreviewReady(); // check if preview is ready
     bool isCaptureRunning(); // check if image capture is running
     bool isNonZSLCaptureRunning(); // check if image capture is running in non ZSL mode
-    String8 dump(); //returns the state information in a string
+    std::string dump(); //returns the state information in a string
     bool isPrepSnapStateRunning();
     bool isRecording();
     void releaseThread();

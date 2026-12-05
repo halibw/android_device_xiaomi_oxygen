@@ -6090,7 +6090,7 @@ void QCamera3HardwareInterface::dumpMetadataToFile(tuning_params_t &meta,
             strftime (timeBuf, sizeof(timeBuf),
                     QCAMERA_DUMP_FRM_LOCATION"%Y%m%d%H%M%S", timeinfo);
         }
-        String8 filePath(timeBuf);
+        std::string filePath(timeBuf);
         snprintf(buf,
                 sizeof(buf),
                 "%dm_%s_%d.bin",
@@ -6098,7 +6098,7 @@ void QCamera3HardwareInterface::dumpMetadataToFile(tuning_params_t &meta,
                 type,
                 frameNumber);
         filePath.append(buf);
-        int file_fd = open(filePath.string(), O_RDWR | O_CREAT, 0777);
+        int file_fd = open(filePath.c_str(), O_RDWR | O_CREAT, 0777);
         if (file_fd >= 0) {
             ssize_t written_len = 0;
             meta.tuning_data_version = TUNING_DATA_VERSION;
