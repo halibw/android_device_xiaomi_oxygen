@@ -50,9 +50,7 @@ BiometricsFingerprint::BiometricsFingerprint() : mClientCallback(nullptr), mDevi
     mDevice = openHal();
     if (!mDevice) {
         ALOGE("Can't open HAL module");
-        android::base::SetProperty("ro.vendor.fingerprint.failed", "1");
-    } else
-        android::base::SetProperty("ro.vendor.fingerprint.succeed", "1");
+    }
 }
 
 BiometricsFingerprint::~BiometricsFingerprint() {
@@ -211,7 +209,7 @@ Return<RequestStatus> BiometricsFingerprint::authenticate(uint64_t operationId,
     return ErrorFilter(mDevice->authenticate(mDevice, operationId, gid));
 }
 
-IBiometricsFingerprint* BiometricsFingerprint::getInstance() {
+BiometricsFingerprint* BiometricsFingerprint::getInstance() {
     if (!sInstance) {
       sInstance = new BiometricsFingerprint();
     }
@@ -245,7 +243,7 @@ fingerprint_device_t* BiometricsFingerprint::openTheHal(const char *hwmdl_name) 
 
     hw_device_t *device = nullptr;
 
-    if (0 != (err = module->common.methods->open(hw_mdl, nullptr, &device))) {
+    if (0 != (err = module->common.methods->open(hw_mdl, nullptr, &device)) || !device) {
         ALOGE("Can't open fingerprint methods, error: %d", err);
         return nullptr;
     }
@@ -264,6 +262,9 @@ fingerprint_device_t* BiometricsFingerprint::openTheHal(const char *hwmdl_name) 
     if (0 != (err =
             fp_device->set_notify(fp_device, BiometricsFingerprint::notify))) {
         ALOGE("Can't register fingerprint module callback, error: %d", err);
+        if (device->close != nullptr) {
+            device->close(device);
+        }
         return nullptr;
     }
 
@@ -275,41 +276,23 @@ void BiometricsFingerprint::setFpSensorProp(std::string hwmdl_name) {
 }
 
 fingerprint_device_t* BiometricsFingerprint::openHal() {
-    fingerprint_device_t *fp_device;
-    std::string last_hwmdl_name = android::base::GetProperty("persist.vendor.fingerprint.hwmdl", "");
+    constexpr char kFpcModule[] = FINGERPRINT_HARDWARE_MODULE_ID;
+    constexpr char kGoodixModule[] = "gf_fingerprint";
+    const std::string lastModule =
+            android::base::GetProperty("persist.vendor.fingerprint.hwmdl", "");
+    const bool preferGoodix = lastModule == kGoodixModule;
+    const char* modules[] = {preferGoodix ? kGoodixModule : kFpcModule,
+                             preferGoodix ? kFpcModule : kGoodixModule};
 
-    if (!last_hwmdl_name.empty() && last_hwmdl_name != "failed") {
-        ALOGI("Directly loading fingerprint HAL with hardware module id: %s.", last_hwmdl_name.c_str());
-        fp_device = BiometricsFingerprint::openTheHal(last_hwmdl_name.c_str());
-        if (fp_device == nullptr) {
-            ALOGE("Failed to load fingerprint HAL with hardware module id: %s.", last_hwmdl_name.c_str());
-        } else {
-            BiometricsFingerprint::setFpSensorProp(last_hwmdl_name);
-            return fp_device;
+    for (const char* module : modules) {
+        ALOGI("Trying fingerprint hardware module %s", module);
+        if (auto* device = openTheHal(module)) {
+            setFpSensorProp(module);
+            return device;
         }
-    } else {
-        // FPC
-        ALOGI("Trying to load FPC Fingerprint HAL (using default hardware module id).");
-        fp_device = BiometricsFingerprint::openTheHal(FINGERPRINT_HARDWARE_MODULE_ID);
-        if (fp_device == nullptr) {
-            ALOGE("Failed to load fingerprint HAL with default hardware module id");
-        } else {
-            BiometricsFingerprint::setFpSensorProp(FINGERPRINT_HARDWARE_MODULE_ID);
-            return fp_device;
-        }
-        // Cleanup FPC
-        ALOGI("Clean up FPC.");
-        if (!android::base::WriteStringToFile("reset", "/sys/devices/platform/soc/soc:fingerprint_fpc/hw_reset", true)) {
-            ALOGE("Failed to cleanup FPC.");
-        }
-        // Goodix
-        ALOGI("Trying to load Goodix Fingerprint HAL (using gf_fingerprint hardware module id).");
-        fp_device = BiometricsFingerprint::openTheHal("gf_fingerprint");
-        if (fp_device == nullptr) {
-            ALOGE("Failed to load fingerprint HAL with gf_fingerprint hardware module id");
-        } else {
-            BiometricsFingerprint::setFpSensorProp("gf_fingerprint");
-            return fp_device;
+        if (module == kFpcModule && !android::base::WriteStringToFile(
+                "reset", "/sys/devices/platform/soc/soc:fingerprint_fpc/hw_reset", true)) {
+            ALOGE("Failed to reset FPC after a failed probe");
         }
     }
 
@@ -318,10 +301,9 @@ fingerprint_device_t* BiometricsFingerprint::openHal() {
 }
 
 void BiometricsFingerprint::notify(const fingerprint_msg_t *msg) {
-    BiometricsFingerprint* thisPtr = static_cast<BiometricsFingerprint*>(
-            BiometricsFingerprint::getInstance());
+    BiometricsFingerprint* thisPtr = BiometricsFingerprint::getInstance();
     std::lock_guard<std::mutex> lock(thisPtr->mClientCallbackMutex);
-    if (thisPtr == nullptr || thisPtr->mClientCallback == nullptr) {
+    if (thisPtr->mClientCallback == nullptr) {
         ALOGE("Receiving callbacks before the client callback is registered.");
         return;
     }

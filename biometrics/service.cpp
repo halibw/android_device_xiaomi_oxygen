@@ -30,16 +30,16 @@ using android::hardware::joinRpcThreadpool;
 using android::sp;
 
 int main() {
-    android::sp<IBiometricsFingerprint> bio = BiometricsFingerprint::getInstance();
+    sp<BiometricsFingerprint> bio = BiometricsFingerprint::getInstance();
+    if (!bio->isReady()) {
+        return 1;
+    }
 
     configureRpcThreadpool(1, true /*callerWillJoin*/);
 
-    if (bio != nullptr) {
-        if (::android::OK != bio->registerAsService()) {
-            return 1;
-        }
-    } else {
-        ALOGE("Can't create instance of BiometricsFingerprint, nullptr");
+    if (::android::OK != bio->registerAsService()) {
+        ALOGE("Can't register fingerprint HAL");
+        return 1;
     }
 
     joinRpcThreadpool();
