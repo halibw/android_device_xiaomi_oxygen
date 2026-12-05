@@ -2124,6 +2124,8 @@ int32_t camera_open(uint8_t camera_idx, mm_camera_vtbl_t **camera_vtbl)
     }
 }
 
+static int32_t (*mm_camera_shim_module_init)(mm_camera_shim_ops_t *shim_ops);
+
 /*===========================================================================
  * FUNCTION   : mm_camera_load_shim_lib
  *
