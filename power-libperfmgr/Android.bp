@@ -30,10 +30,11 @@ cc_binary {
         "liblog",
         "libutils",
         "libbinder_ndk",
-	"libdisppower-pixel",
+        "libdisppower-pixel",
         "libperfmgr",
         "libprocessgroup",
         "pixel-power-ext-V1-ndk",
+        "powerhal_flags-aconfig-cc",
     ],
     srcs: [
         "aidl/service.cpp",
