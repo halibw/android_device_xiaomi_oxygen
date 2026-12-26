@@ -11,3 +11,6 @@ allow tee { persist_drm_file gx_fpd_data_file fingerprintd_data_file }:file crea
 
 # persist
 allow tee persist_file:dir {search};
+
+# qseecomd allocates ION buffers
+allow tee ion_device:chr_file { ioctl open read };

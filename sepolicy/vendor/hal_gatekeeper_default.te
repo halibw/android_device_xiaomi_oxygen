@@ -1,0 +1,2 @@
+# QSEECom allocates shared buffers through the legacy ION
+allow hal_gatekeeper_default ion_device:chr_file { open read ioctl };
