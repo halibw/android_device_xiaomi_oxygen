@@ -686,7 +686,7 @@ void QCamera2HardwareInterface::synchronous_stream_cb_routine(
         mm_camera_super_buf_t *super_frame, QCameraStream * stream,
         void *userdata)
 {
-    nsecs_t frameTime = 0, mPreviewTimestamp = 0;
+    nsecs_t frameTime = 0;
     int err = NO_ERROR;
 
     ATRACE_CALL();
@@ -735,17 +735,12 @@ void QCamera2HardwareInterface::synchronous_stream_cb_routine(
     // Convert Boottime from camera to Monotime for display if needed.
     // Otherwise, mBootToMonoTimestampOffset value will be 0.
     frameTime = frameTime - pme->mBootToMonoTimestampOffset;
-    // Calculate the future presentation time stamp for displaying frames at regular interval
-    /*if (pme->getRecordingHintValue() == true) {
-        mPreviewTimestamp = pme->mCameraDisplay.computePresentationTimeStamp(frameTime);
-    }*/
     stream->mStreamTimestamp = frameTime;
 
-    // Enqueue  buffer to gralloc.
+    // Enqueue buffer to gralloc.
     uint32_t idx = frame->buf_idx;
-    LOGD("%p Enqueue Buffer to display %d frame Time = %lld Display Time = %lld",
-            pme, idx, frameTime, mPreviewTimestamp);
-    err = memory->enqueueBuffer(idx, mPreviewTimestamp);
+    LOGD("%p Enqueue Buffer to display %d frame Time = %lld", pme, idx, frameTime);
+    err = memory->enqueueBuffer(idx);
 
     if (err == NO_ERROR) {
         pthread_mutex_lock(&pme->mGrallocLock);

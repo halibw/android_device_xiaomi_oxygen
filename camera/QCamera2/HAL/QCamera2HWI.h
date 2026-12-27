@@ -33,13 +33,13 @@
 // System dependencies
 #include <utils/Mutex.h>
 #include <utils/Condition.h>
+#include <utils/Timers.h>
 
 // Camera dependencies
 #include "hardware/camera.h"
 #include "QCameraAllocator.h"
 #include "QCameraChannel.h"
 #include "QCameraCmdThread.h"
-#include "QCameraDisplay.h"
 #include "QCameraMem.h"
 #include "QCameraParameters.h"
 #include "QCameraParametersIntf.h"
@@ -776,9 +776,6 @@ private:
     void *lib_surface_utils;
     int (*LINK_get_surface_pixel_alignment)();
     uint32_t mSurfaceStridePadding;
-
-    //QCamera Display Object
-    //QCameraDisplay mCameraDisplay;
 
     bool m_bNeedRestart;
     Mutex mMapLock;
