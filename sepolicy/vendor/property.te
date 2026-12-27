@@ -1,5 +1,6 @@
 # Dirac
 vendor_restricted_prop(vendor_dirac_prop);
+vendor_internal_prop(vendor_dirac_hwversion_prop)
 
 # Fingerprint
 vendor_public_prop(vendor_fingerprint_prop)
