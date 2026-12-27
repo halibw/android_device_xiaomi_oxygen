@@ -29,5 +29,8 @@ on boot
    chmod 0600 /data/misc/fpc/calibration_image.pndat
 
 on post-fs-data
+    # Goodix stores its FRR database
+    mkdir /data/gf_data 0700 system system encryption=Attempt
+
     # Create dir for fpc
     mkdir /data/fpc 0770 system system encryption=Require
