@@ -12,17 +12,6 @@ from extract_utils.fixups_blob import blob_fixup, blob_fixups_user_type
 from extract_utils.main import ExtractUtils, ExtractUtilsModule
 
 
-def migrate_system_libs(vendor_path):
-    # Bash stored pinned system libraries without the partition prefix.
-    blobs = Path(vendor_path) / 'proprietary'
-    for name in ('libFileMux.so', 'libOmxMux.so'):
-        old = blobs / 'lib' / name
-        new = blobs / 'system/lib' / name
-        if old.is_file() and not new.exists():
-            new.parent.mkdir(parents=True, exist_ok=True)
-            copyfile(old, new)
-
-
 def fix_goodix_screen_state(ctx, file, file_path, **kwargs):
     # Always assume the screen is interactive. Accept already patched blobs.
     path = Path(file_path)
@@ -117,5 +106,4 @@ module = ExtractUtilsModule(
 
 if __name__ == '__main__':
     utils = ExtractUtils.device(module)
-    migrate_system_libs(module.vendor_path)
     utils.run()
